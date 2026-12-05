@@ -4,6 +4,11 @@ on:
     - cron: '0 9 * * *'
       timezone: America/New_York
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Verify access using the December 5 folder without scheduling posts
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -17,6 +22,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Queue tomorrow's videos
         env:
+          CHECK_ONLY: ${{ inputs.check_only }}
           BUFFER_TJR: ${{ secrets.BUFFER_TJR }}
           BUFFER_IGUANA: ${{ secrets.BUFFER_IGUANA }}
         run: python3 .github/queue_reels.py

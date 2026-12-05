@@ -71,6 +71,9 @@ def queue(handle, prefix, key, folders):
         with urllib.request.urlopen(probe, timeout=30) as response:
             if response.read(16)[4:8] != b"ftyp":
                 raise RuntimeError("Video unavailable: " + name)
+        if os.getenv("CHECK_ONLY") == "true":
+            print("Verified", handle, name)
+            continue
         item = dict(channelId=channel["id"], text=name[:-4].replace("-", " "), mode="addToQueue",
                     schedulingType="automatic", assets=[{"video": {"url": url}}],
                     metadata={"instagram": {"type": "reel", "shouldShareToFeed": True}})
@@ -82,6 +85,8 @@ def queue(handle, prefix, key, folders):
 
 if __name__ == "__main__":
     tomorrow = datetime.datetime.now(ZoneInfo("America/New_York")).date() + datetime.timedelta(days=1)
+    if os.getenv("CHECK_ONLY") == "true":
+        tomorrow = datetime.date(2026, 12, 5)
     days = folder(ROOT)
     if str(tomorrow) not in days:
         raise SystemExit("Missing Drive folder: " + str(tomorrow))
