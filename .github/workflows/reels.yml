@@ -1,0 +1,22 @@
+name: Queue Instagram Reels
+on:
+  schedule:
+    - cron: '0 9 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: drive-buffer-reels
+  cancel-in-progress: false
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Queue tomorrow's videos
+        env:
+          BUFFER_TJR: ${{ secrets.BUFFER_TJR }}
+          BUFFER_IGUANA: ${{ secrets.BUFFER_IGUANA }}
+        run: python3 .github/queue_reels.py
